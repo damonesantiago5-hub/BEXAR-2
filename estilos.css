@@ -1,0 +1,537 @@
+/* Estilos de Bexar. Misma paleta oscura que la version de escritorio, para que
+   las dos se vean como la misma aplicacion. */
+
+:root {
+  --fondo: #0e1015;
+  --panel: #171a22;
+  --panel-suave: #1e222c;
+  --borde: #2a303c;
+  --texto: #e7e9ef;
+  --texto-tenue: #98a1b3;
+  --acento: #4c8dff;
+  --acento-fuerte: #2f6fe0;
+  --peligro: #ff5f56;
+  --exito: #3ecf8e;
+  --adulto: #ff8a4c;
+  --radio: 10px;
+  --tipografia: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* El atributo hidden tiene que ganarle a cualquier display de las clases de
+   abajo (.acciones, .centrada y .casilla usan flex), si no las pantallas
+   "ocultas" se siguen viendo. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--tipografia);
+  font-size: 15px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* --------------------------------------------------------------- barra Bexar */
+
+.barra {
+  background: var(--panel);
+  border-bottom: 1px solid var(--borde);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.marca.chica {
+  font-size: 16px;
+}
+
+.isotipo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--acento);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  flex: none;
+}
+
+.marca.chica .isotipo {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+
+.subtitulo {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--texto-tenue);
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* -------------------------------------------------------------------- avisos */
+
+.aviso-global {
+  background: #2a2113;
+  border-bottom: 1px solid #4a3a1c;
+  color: #f0c674;
+  padding: 10px 20px;
+  font-size: 13px;
+}
+
+.aviso-global strong {
+  color: #ffd98a;
+}
+
+.aviso-global a {
+  color: #ffd98a;
+}
+
+/* ------------------------------------------------------------------ botones */
+
+.boton {
+  font-family: inherit;
+  font-size: 14px;
+  border: 0;
+  border-radius: var(--radio);
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.boton.ancho {
+  width: 100%;
+  padding: 11px 16px;
+}
+
+.primario {
+  background: var(--acento);
+  color: #fff;
+  font-weight: 600;
+}
+
+.primario:hover:not(:disabled) {
+  background: var(--acento-fuerte);
+}
+
+.secundario {
+  background: var(--panel-suave);
+  color: var(--texto);
+}
+
+.secundario:hover:not(:disabled) {
+  background: var(--borde);
+}
+
+.peligro {
+  background: var(--panel-suave);
+  color: var(--peligro);
+}
+
+.peligro:hover:not(:disabled) {
+  background: var(--peligro);
+  color: #fff;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.enlace {
+  background: none;
+  border: 0;
+  color: var(--acento);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.enlace:hover {
+  color: var(--texto);
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------- pantallas */
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.pantalla {
+  flex: 1;
+  padding: 24px 20px 40px;
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.centrada {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 30px;
+  width: 100%;
+  max-width: 420px;
+}
+
+/* --------------------------------------------------------------- formularios */
+
+.formulario h1,
+.formulario h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.formulario h2 {
+  font-size: 20px;
+}
+
+.ayuda {
+  margin: 0 0 6px;
+  color: var(--texto-tenue);
+  font-size: 13px;
+}
+
+.ayuda.chica {
+  font-size: 12px;
+}
+
+label {
+  display: block;
+  margin: 14px 0 5px;
+  font-size: 12px;
+  color: var(--texto-tenue);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+textarea {
+  width: 100%;
+  background: var(--panel-suave);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.55;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--acento);
+}
+
+.mensaje {
+  margin: 10px 0 0;
+  font-size: 13px;
+  min-height: 18px;
+  color: var(--peligro);
+}
+
+.mensaje.exito {
+  color: var(--exito);
+}
+
+.formulario > .boton {
+  margin-top: 14px;
+}
+
+.pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 0;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: var(--texto);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.casilla input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--acento);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------ codigo local */
+
+.codigo-local {
+  background: var(--panel-suave);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio);
+  padding: 14px;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.codigo-numero {
+  display: block;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--acento);
+}
+
+.codigo-nota {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--texto-tenue);
+}
+
+/* ------------------------------------------------------------------ buscador */
+
+.barra-busqueda {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.barra-busqueda input {
+  flex: 1;
+  min-width: 200px;
+  font-size: 16px;
+  padding: 12px 14px;
+}
+
+.fila-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 2px 18px;
+  flex-wrap: wrap;
+}
+
+.estado {
+  font-size: 13px;
+  color: var(--texto-tenue);
+}
+
+.fila-estado .casilla {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ----------------------------------------------------------------- tarjetas */
+
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tarjeta {
+  background: var(--panel-suave);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.tarjeta h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tarjeta h3 button {
+  background: none;
+  border: 0;
+  color: var(--texto);
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tarjeta h3 button:hover {
+  color: var(--acento);
+}
+
+.etiqueta-adulto {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 138, 76, 0.15);
+  color: var(--adulto);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.meta {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--texto-tenue);
+}
+
+.fragmento {
+  margin: 0;
+  color: var(--texto);
+}
+
+.acciones-tarjeta {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.acciones-tarjeta .boton {
+  font-size: 13px;
+  padding: 6px 13px;
+  background: var(--borde);
+}
+
+.acciones-tarjeta .peligro {
+  color: var(--peligro);
+}
+
+.vacio {
+  color: var(--texto-tenue);
+  padding: 24px 2px;
+}
+
+/* ----------------------------------------------------------------- dialogos */
+
+.dialogo {
+  background: var(--panel);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 0;
+  width: min(680px, 92vw);
+  max-height: 88vh;
+}
+
+.dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.dialogo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.cerrar {
+  background: none;
+  border: 0;
+  color: var(--texto-tenue);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cerrar:hover {
+  color: var(--texto);
+}
+
+.dialogo .formulario,
+.dialogo .lectura {
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  max-height: calc(88vh - 60px);
+}
+
+.botonera {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.lectura h2 {
+  margin: 0 0 4px;
+}
+
+.lectura .cuerpo {
+  white-space: pre-wrap;
+  background: var(--panel-suave);
+  border-radius: var(--radio);
+  padding: 16px;
+  margin-top: 12px;
+}
+
+/* --------------------------------------------------------------- responsive */
+
+@media (max-width: 620px) {
+  .barra {
+    padding: 10px 14px;
+  }
+
+  .acciones .boton {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  .pantalla {
+    padding: 18px 14px 32px;
+  }
+
+  .panel {
+    padding: 22px;
+  }
+}

@@ -149,8 +149,16 @@ class PantallaAcceso(ttk.Frame):
         ).pack(anchor="w", pady=(4, 8))
 
         # En modo local el codigo se muestra aca mismo en vez de viajar por correo.
-        self.etiquetaCodigoLocal = ttk.Label(cuerpo, text="", style="Codigo.TLabel", background=PALETA["panel"])
-        self.etiquetaLocalPie = ttk.Label(cuerpo, text="", style="Tenue.TLabel", background=PALETA["panel"], wraplength=360)
+        # El contenedor se ubica ya en su lugar aunque este vacio: asi el codigo
+        # aparece encima del campo y no al final del formulario.
+        self.contenedorCodigoLocal = ttk.Frame(cuerpo, style="Panel.TFrame")
+        self.contenedorCodigoLocal.pack(fill="x")
+        self.etiquetaCodigoLocal = ttk.Label(
+            self.contenedorCodigoLocal, text="", style="Codigo.TLabel", background=PALETA["panel"]
+        )
+        self.etiquetaLocalPie = ttk.Label(
+            self.contenedorCodigoLocal, text="", style="Tenue.TLabel", background=PALETA["panel"], wraplength=360
+        )
 
         campoCodigo = crearCampo(cuerpo, "Codigo")
         aviso = self._crearAviso(cuerpo)

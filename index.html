@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bexar</title>
+    <meta name="description" content="Bexar: buscador de documentos .bex con acceso por codigo y filtro de contenido." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%234c8dff'/><text x='16' y='23' font-size='20' font-family='Segoe UI,sans-serif' font-weight='bold' fill='white' text-anchor='middle'>B</text></svg>" />
+    <link rel="stylesheet" href="/estilos.css" />
+  </head>
+  <body>
+    <!-- La barra con la marca Bexar acompana a todas las pantallas. -->
+    <header class="barra">
+      <div class="marca">
+        <span class="isotipo" aria-hidden="true">B</span>
+        <span class="nombre">Bexar</span>
+        <span class="subtitulo" id="subtitulo">Acceso seguro</span>
+      </div>
+      <nav class="acciones" id="acciones" hidden>
+        <button type="button" class="boton primario" id="btnCrear">Crear .Bex</button>
+        <button type="button" class="boton secundario" id="btnMios">Mis documentos</button>
+        <button type="button" class="boton secundario" id="btnCambiar">Cambiar cuenta</button>
+        <button type="button" class="boton peligro" id="btnSalir">Cerrar sesion</button>
+      </nav>
+    </header>
+
+    <div class="aviso-global" id="avisoGlobal" hidden></div>
+
+    <main>
+      <!-- ------------------------------------------------------- acceso -->
+      <section class="pantalla centrada" id="pantallaAcceso">
+        <div class="panel">
+          <!-- Paso 1: correo y contrasena -->
+          <form class="formulario" id="formIngreso">
+            <h1>Entrar a Bexar</h1>
+            <p class="ayuda">Te mandamos un codigo de un solo uso para completar el ingreso.</p>
+
+            <label for="ingresoCorreo">Correo electronico</label>
+            <input type="email" id="ingresoCorreo" autocomplete="email" required />
+
+            <label for="ingresoClave">Contrasena</label>
+            <input type="password" id="ingresoClave" autocomplete="current-password" required />
+
+            <p class="mensaje" id="msgIngreso" role="alert"></p>
+            <button type="submit" class="boton primario ancho">Continuar</button>
+            <p class="pie">
+              <button type="button" class="enlace" id="irARegistro">Crear una cuenta</button>
+            </p>
+          </form>
+
+          <!-- Paso 1b: alta de cuenta -->
+          <form class="formulario" id="formRegistro" hidden>
+            <h1>Crear cuenta</h1>
+            <p class="ayuda">
+              Google no comparte tu edad con otras aplicaciones, asi que la pedimos aca. De ese
+              dato depende el filtro de contenido +18.
+            </p>
+
+            <label for="registroCorreo">Correo electronico</label>
+            <input type="email" id="registroCorreo" autocomplete="email" required />
+
+            <label for="registroClave">Contrasena (8+ caracteres, con letra y numero)</label>
+            <input type="password" id="registroClave" autocomplete="new-password" required />
+
+            <label for="registroRepetir">Repetir contrasena</label>
+            <input type="password" id="registroRepetir" autocomplete="new-password" required />
+
+            <label for="registroFecha">Fecha de nacimiento (DD/MM/AAAA)</label>
+            <input type="text" id="registroFecha" placeholder="14/09/1997" inputmode="numeric" required />
+
+            <p class="mensaje" id="msgRegistro" role="alert"></p>
+            <button type="submit" class="boton primario ancho">Crear cuenta</button>
+            <p class="pie">
+              <button type="button" class="enlace" id="volverAIngreso">Ya tengo cuenta</button>
+            </p>
+          </form>
+
+          <!-- Paso 2: codigo de un solo uso -->
+          <form class="formulario" id="formCodigo" hidden>
+            <h1>Codigo de acceso</h1>
+            <p class="ayuda" id="ayudaCodigo">Escribi el codigo de 6 digitos.</p>
+
+            <div class="codigo-local" id="codigoLocal" hidden>
+              <span class="codigo-numero" id="codigoNumero"></span>
+              <span class="codigo-nota" id="codigoNota"></span>
+            </div>
+
+            <label for="codigoIngresado">Codigo</label>
+            <input
+              type="text"
+              id="codigoIngresado"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              required
+            />
+
+            <p class="mensaje" id="msgCodigo" role="alert"></p>
+            <button type="submit" class="boton primario ancho">Verificar y entrar</button>
+            <p class="pie">
+              <button type="button" class="enlace" id="reenviarCodigo">Reenviar codigo</button>
+              <button type="button" class="enlace" id="otraCuenta">Usar otra cuenta</button>
+            </p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------- buscador -->
+      <section class="pantalla" id="pantallaBuscador" hidden>
+        <form class="barra-busqueda" id="formBuscar">
+          <input
+            type="search"
+            id="campoBusqueda"
+            placeholder="Busca entre los documentos .bex de Bexar"
+            aria-label="Buscar"
+          />
+          <button type="submit" class="boton primario">Buscar</button>
+          <button type="button" class="boton secundario" id="btnLimpiar">Limpiar</button>
+        </form>
+
+        <div class="fila-estado">
+          <span class="estado" id="estadoBusqueda"></span>
+          <label class="casilla" id="casillaAdulto" hidden>
+            <input type="checkbox" id="incluirAdulto" />
+            <span>Incluir contenido +18</span>
+          </label>
+          <span class="estado" id="notaEdad" hidden></span>
+        </div>
+
+        <div class="resultados" id="resultados"></div>
+      </section>
+    </main>
+
+    <!-- ------------------------------------------------------- editor -->
+    <dialog class="dialogo" id="dialogoCrear">
+      <form method="dialog" class="dialogo-cabecera">
+        <span class="marca chica"><span class="isotipo" aria-hidden="true">B</span> Bexar</span>
+        <button class="cerrar" value="cancelar" aria-label="Cerrar">&times;</button>
+      </form>
+      <form id="formCrear" class="formulario">
+        <h2>Crear .Bex</h2>
+        <p class="ayuda">Lo que escribas queda indexado y cualquiera de Bexar puede encontrarlo.</p>
+
+        <label for="crearTitulo">Titulo</label>
+        <input type="text" id="crearTitulo" maxlength="160" required />
+
+        <label for="crearEtiquetas">Etiquetas separadas por coma (opcional)</label>
+        <input type="text" id="crearEtiquetas" placeholder="historia, juegos" />
+
+        <label class="casilla" id="casillaCrearAdulto">
+          <input type="checkbox" id="crearAdulto" />
+          <span>Marcar como contenido +18</span>
+        </label>
+        <p class="ayuda chica" id="notaCrearAdulto" hidden>
+          Tu cuenta es menor de 18: esta opcion esta bloqueada.
+        </p>
+
+        <label for="crearContenido">Contenido</label>
+        <textarea id="crearContenido" rows="9" required></textarea>
+
+        <p class="mensaje" id="msgCrear" role="alert"></p>
+        <div class="botonera">
+          <button type="button" class="boton secundario" id="cancelarCrear">Cancelar</button>
+          <button type="submit" class="boton primario">Guardar documento</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ------------------------------------------------------- lector -->
+    <dialog class="dialogo" id="dialogoLectura">
+      <form method="dialog" class="dialogo-cabecera">
+        <span class="marca chica"><span class="isotipo" aria-hidden="true">B</span> Bexar</span>
+        <button class="cerrar" value="cerrar" aria-label="Cerrar">&times;</button>
+      </form>
+      <article class="lectura">
+        <h2 id="lecturaTitulo"></h2>
+        <p class="meta" id="lecturaMeta"></p>
+        <div class="cuerpo" id="lecturaCuerpo"></div>
+      </article>
+    </dialog>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

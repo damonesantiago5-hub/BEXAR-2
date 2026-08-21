@@ -1,143 +1,178 @@
 # Bexar
 
-Buscador de escritorio con documentos `.bex`, acceso por código enviado al correo y
-filtro de contenido +18. **No es una web**: es una aplicación de Windows hecha con
-Python y Tkinter, sin navegador, sin servidor y sin dependencias externas.
+Buscador con documentos `.bex`, acceso en dos pasos y filtro de contenido +18.
 
-## Requisitos
+Hay **dos versiones** en este repositorio:
 
-- Python 3.10 o superior (probado en 3.12).
-- Nada más. Todo sale de la librería estándar: `tkinter` para la interfaz,
-  `sqlite3` para el índice y `smtplib` para el correo.
+| Versión | Dónde está | Para qué sirve |
+|---|---|---|
+| **Web** | la raíz (`index.html`, `api/`) | Se sube a Vercel y queda una URL que le podés pasar a cualquiera |
+| **Escritorio** | [`escritorio/`](escritorio/) | Programa de Windows en Python, sin navegador ni servidor |
 
-## Cómo se ejecuta
+![Pantalla de acceso](capturas/01-acceso.png)
 
-Doble clic en `iniciar.bat`, o desde una consola:
+---
 
-```
-python main.py
-```
+## Poner Bexar online en Vercel
 
-## Cómo funciona el acceso
+Estos pasos dejan la URL funcionando. Los primeros cuatro alcanzan para verla andando.
 
-El ingreso tiene dos pasos:
+### 1. Importar el repositorio
 
-1. **Correo y contraseña.** La contraseña se guarda con PBKDF2-HMAC-SHA256
-   (200.000 iteraciones y sal aleatoria por usuario). Nunca se guarda en claro.
-2. **Código de un solo uso.** Se generan 6 dígitos con el generador criptográfico
-   del sistema, se envían al correo de la cuenta y solo se guarda su hash.
-   El código vence a los 10 minutos, admite 5 intentos, se anula al usarse y
-   pedir uno nuevo invalida el anterior. Entre envío y envío hay que esperar 60
-   segundos.
+1. Entrá a [vercel.com/new](https://vercel.com/new).
+2. Elegí este repositorio de GitHub e importalo.
+3. **No toques ninguna opción de build.** Bexar no necesita compilarse: Vercel sirve
+   el `index.html` de la raíz y convierte cada archivo de `api/` en una función.
+4. Apretá **Deploy**.
 
-### Modo local
+Cuando termina, la URL ya abre y se puede usar. Va a mostrar un cartel amarillo
+avisando que está en **modo demo**.
 
-Si todavía no cargaste un servidor de correo, Bexar arranca en **modo local**:
-el código aparece en la propia pantalla en vez de viajar por mail. Sirve para
-usar la aplicación desde el primer minuto y para probar sin conexión.
+### 2. Qué es el modo demo
 
-### Enviar los códigos por Gmail
+Sin base de datos conectada, Bexar guarda todo en la memoria del servidor. Sirve
+para probar, pero:
 
-En la pantalla de acceso, botón **Configurar correo**:
+- las cuentas y los documentos **se borran solos** cada tanto;
+- dos personas pueden no ver lo mismo, porque Vercel levanta varias instancias.
 
-| Campo | Valor para Gmail |
+Para que sea de verdad, seguí con el paso 3.
+
+### 3. Conectar la base de datos (gratis)
+
+1. En tu proyecto de Vercel entrá a la pestaña **Storage**.
+2. **Create Database** → elegí **Neon** (Postgres) → plan gratuito.
+3. Conectala al proyecto. Vercel crea sola la variable `DATABASE_URL`.
+4. Andá a **Deployments**, abrí el último y tocá **Redeploy**.
+
+Listo: el cartel de modo demo desaparece y los documentos quedan guardados para
+siempre y compartidos por todas las personas que entren. Las tablas y el índice
+de búsqueda se crean solos la primera vez.
+
+### 4. Fijar el secreto de las sesiones
+
+En **Settings → Environment Variables** agregá:
+
+| Variable | Valor |
 |---|---|
-| Servidor SMTP | `smtp.gmail.com` |
-| Puerto | `587` |
-| Usuario | tu dirección de Gmail |
-| Contraseña | una **contraseña de aplicación**, no la de tu cuenta |
-| STARTTLS | activado |
+| `BEXAR_SECRETO` | cualquier texto largo y al azar (40+ caracteres) |
 
-La contraseña de aplicación se saca en *Cuenta de Google → Seguridad →
-Verificación en dos pasos → Contraseñas de aplicaciones*. Google no acepta la
-contraseña normal desde programas externos.
+Sin esta variable Bexar igual funciona, pero genera un secreto nuevo cada vez que
+el servidor se reinicia y las sesiones abiertas se cierran solas. Volvé a hacer
+**Redeploy** después de agregarla.
 
-## El filtro +18
+### 5. (Opcional) Que los códigos lleguen por mail
 
-Google **no** comparte la edad de una cuenta con aplicaciones de terceros, así que
+Mientras no configures esto, el código aparece **en la pantalla**. Es cómodo para
+arrancar, pero ojo: mientras esté así, el código no agrega seguridad real, porque
+quien tenga la contraseña lo ve igual.
+
+Para mandarlos por correo:
+
+1. Creá una cuenta gratis en [resend.com](https://resend.com) (100 mails por día).
+2. Generá una API key.
+3. En Vercel agregá la variable `RESEND_API_KEY` con esa clave.
+4. Redeploy.
+
+Desde ahí el código deja de mostrarse y llega al mail de cada persona. Si algo
+falla en el envío, Bexar **no** muestra el código igual: devuelve un error claro.
+Para volver al modo anterior, borrá la variable.
+
+Si tenés dominio propio y lo verificás en Resend, agregá también
+`BEXAR_REMITENTE` con algo como `Bexar <hola@tudominio.com>`.
+
+---
+
+## Variables de entorno
+
+| Variable | Obligatoria | Para qué |
+|---|---|---|
+| `DATABASE_URL` | No, pero sí para guardar de verdad | Postgres de Neon. Sin ella, modo demo en memoria |
+| `BEXAR_SECRETO` | Recomendada | Firma los tokens de sesión |
+| `RESEND_API_KEY` | No | Envía los códigos por correo en vez de mostrarlos |
+| `BEXAR_REMITENTE` | No | Remitente de los mails. Por defecto usa el de pruebas de Resend |
+
+---
+
+## Cómo se usa
+
+![Buscador](capturas/03-buscador.png)
+
+1. **Crear cuenta** con correo, contraseña y fecha de nacimiento.
+2. **Entrar**: primero la contraseña, después el código de 6 dígitos.
+3. **Crear .Bex**: escribís un documento con título, etiquetas y contenido. Queda
+   indexado y cualquiera lo puede encontrar.
+4. **Buscar**: escribís y Bexar ordena por relevancia.
+
+![Crear .Bex](capturas/04-crear.png)
+
+### El filtro +18
+
+Google **no** comparte la edad de una cuenta con aplicaciones de terceros. Por eso
 Bexar pide la fecha de nacimiento al registrarse y trabaja con ese dato:
 
-- Menos de 13 años: no se puede crear la cuenta.
-- Menos de 18: el contenido marcado +18 no aparece en las búsquedas ni en las
-  novedades, y la opción de publicarlo queda bloqueada en el editor.
+- menos de 13 años: no se puede crear la cuenta;
+- menos de 18: el contenido +18 no aparece y no se puede publicar;
 - 18 o más: aparece la casilla *Incluir contenido +18*, apagada por defecto.
 
-El filtro se aplica en la consulta SQL, no ocultando resultados en pantalla: un
-documento +18 nunca sale de la base para una cuenta menor de edad.
+El filtro se aplica en la consulta SQL del servidor, no escondiendo cosas en el
+navegador: un documento +18 nunca sale del servidor para una cuenta menor de edad,
+ni aunque alguien manipule la dirección.
 
-## Documentos `.bex`
+---
 
-Cada documento que alguien publica se guarda de dos formas:
+## Cómo funciona por dentro
 
-- Un archivo `datos/documentos/<id>.bex`, que es JSON y se puede compartir suelto.
-- Una fila en SQLite que alimenta el índice de búsqueda.
+- **Contraseñas**: PBKDF2-HMAC-SHA256, 200.000 iteraciones, sal distinta por
+  usuario. Nunca se guardan en claro.
+- **Códigos**: 6 dígitos generados con el generador criptográfico del sistema
+  (`crypto.randomInt`). En la base solo queda el hash. Vencen a los 10 minutos,
+  admiten 5 intentos, son de un solo uso y hay 60 segundos entre envíos.
+- **Sesiones**: token firmado con HMAC-SHA256, sin estado en el servidor.
+- **Buscador**: índice de texto completo de Postgres, con más peso en el título
+  que en las etiquetas, y más en las etiquetas que en el cuerpo. Busca por
+  prefijo (`coci` encuentra `cocina`) e ignora acentos.
+- **Contenido de terceros**: todo lo que escriben las personas se inserta en la
+  página con `textContent`, nunca con `innerHTML`.
 
-Formato del archivo:
-
-```json
-{
-  "formato": "Bex",
-  "version": 1,
-  "id": "2704882abc4d4f0ea52bf4012863e43c",
-  "titulo": "Historia del ajedrez",
-  "autor": "sofia@bexar.com",
-  "etiquetas": ["historia", "juegos"],
-  "adulto": false,
-  "creadoEn": "2026-08-21T20:25:11+00:00",
-  "actualizadoEn": "2026-08-21T20:25:11+00:00",
-  "contenido": "El ajedrez nació en la India..."
-}
-```
-
-Desde **Crear .Bex** también se puede **Importar .bex** para meter al buscador un
-archivo que te hayan pasado.
-
-## El buscador
-
-Usa el índice de texto completo FTS5 de SQLite:
-
-- Ordena por relevancia con bm25, dándole más peso al título (×10) y a las
-  etiquetas (×5) que al cuerpo del texto.
-- Busca por prefijo: escribir `coci` encuentra `cocina`.
-- Ignora acentos y mayúsculas.
-- Cada palabra que escribís se entrecomilla antes de consultar, así que ningún
-  símbolo raro rompe la consulta.
-- Si el SQLite de la máquina no trajera FTS5, cae solo a una búsqueda con `LIKE`.
-
-## Estructura
+### Estructura
 
 ```
-bexar/
-  main.py                    punto de entrada
-  iniciar.bat                lanzador sin consola
-  bexar/
-    config.py                rutas y configuración SMTP
-    seguridad.py             hashing, códigos, validaciones
-    db.py                    esquema SQLite e índice FTS5
-    correo.py                envío por SMTP
-    cuentas.py               registro, login y sesión
-    documentos.py            formato .bex
-    buscador.py              consultas y filtro +18
-    ui/
-      base.py                paleta, estilos y widgets comunes
-      app.py                 ventana principal y navegación
-      pantalla_acceso.py     ingreso, registro y código
-      pantalla_buscador.py   buscador y lector de documentos
-      pantalla_crear.py      editor Crear .Bex
-  datos/                     se crea sola al primer arranque
-    bexar.db                 usuarios, códigos e índice
-    config.json              credenciales SMTP
-    documentos/              los archivos .bex
+index.html          la aplicación web entera (una sola página)
+estilos.css
+app.js
+api/
+  auth.js           registro, ingreso, reenvío y verificación del código
+  documentos.js     crear, listar y borrar documentos .bex
+  buscar.js         búsqueda y novedades, con el filtro +18
+  estado.js         informa si hay base de datos y correo configurados
+  _lib/             seguridad, acceso a datos, correo y utilidades HTTP
+dev/                servidor y pruebas para trabajar en la máquina
+escritorio/         la versión de escritorio en Python
 ```
 
-## Alcance actual
+---
 
-Bexar guarda todo en la carpeta `datos/` de esta máquina. Varias personas pueden
-tener su cuenta y ver los documentos de las demás **si comparten esa carpeta**
-(la misma PC, o una carpeta de red). Para que sea público de verdad entre
-computadoras distintas haría falta un servidor central, que es el paso siguiente
-y no está incluido acá.
+## Trabajar en la máquina
 
-Un detalle a tener en cuenta: `datos/config.json` guarda la contraseña de
-aplicación del SMTP en texto plano, como hace cualquier cliente de correo de
-escritorio. No compartas esa carpeta si tiene tus credenciales cargadas.
+No hace falta instalar nada para el modo demo:
+
+```bash
+npm run dev          # http://localhost:3000
+node dev/prueba.js   # 42 pruebas de la API de punta a punta
+```
+
+Para probar contra una base real, definí `DATABASE_URL` antes de levantar el
+servidor (y ahí sí corré `npm install`).
+
+---
+
+## La versión de escritorio
+
+En [`escritorio/`](escritorio/) está Bexar como programa de Windows: Python +
+Tkinter, sin navegador ni servidor, arranca en un segundo y usa unos 60 MB de
+memoria. Guarda todo en su propia carpeta `datos/`. Las instrucciones están en
+[`escritorio/README.md`](escritorio/README.md).
+
+Las dos versiones comparten las mismas reglas: el mismo acceso en dos pasos, el
+mismo formato `.bex` y el mismo filtro +18.

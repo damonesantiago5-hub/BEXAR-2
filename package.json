@@ -1,0 +1,16 @@
+{
+  "name": "bexar-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bexar: buscador con documentos .bex, acceso en dos pasos y filtro +18.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node dev/servidor.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  }
+}

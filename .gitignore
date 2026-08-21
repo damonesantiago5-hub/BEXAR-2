@@ -14,3 +14,7 @@ venv/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Dependencias y artefactos del despliegue web
+node_modules/
+.vercel/
