@@ -1,0 +1,16 @@
+# Datos locales de la aplicacion: base de datos, documentos .bex y credenciales
+# SMTP. Nunca deben subirse al repositorio.
+datos/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editores y sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
